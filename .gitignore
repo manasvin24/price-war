@@ -1,0 +1,74 @@
+# ── Secrets & environment ─────────────────────────────────────────
+.env
+*.env
+.env.local
+.env.*.local
+
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+backend/venv/
+venv/
+env/
+.venv/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# mypy / ruff
+.mypy_cache/
+.ruff_cache/
+
+# ── Database files ────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Stray duplicate data directory created during dev ─────────────
+backend/backend/
+
+# ── Browser profiles & runtime data ──────────────────────────────
+backend/data/browser_profiles/
+backend/data/*.db
+backend/data/*.json
+
+# ── Node / warroom ────────────────────────────────────────────────
+warroom/node_modules/
+node_modules/
+
+# Vite build output
+warroom/dist/
+
+# npm / yarn / pnpm lockfiles (keep package-lock.json, ignore others)
+yarn.lock
+pnpm-lock.yaml
+
+# ── OS files ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / IDE ──────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Logs ──────────────────────────────────────────────────────────
+*.log
+logs/

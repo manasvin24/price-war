@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root { --font-bump: 2pt; }
+    html { font-size: calc(100% + var(--font-bump)); }
+
+    body {
+      width: 360px;
+      font-family: "Satoshi", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #FFF8F0;
+      color: #111111;
+      overflow: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .pw-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      background: rgba(255,248,240,0.95);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pw-header::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,92,0,0.3), rgba(232,54,107,0.3), rgba(200,75,234,0.3), transparent);
+      animation: scanline 3s linear infinite;
+    }
+
+    @keyframes scanline {
+      0% { transform: scaleX(0); transform-origin: left; }
+      50% { transform: scaleX(1); transform-origin: left; }
+      50.01% { transform: scaleX(1); transform-origin: right; }
+      100% { transform: scaleX(0); transform-origin: right; }
+    }
+
+    .pw-logo {
+      width: 28px; height: 28px;
+      background: rgba(255,92,0,0.08);
+      border: 1px solid rgba(255,92,0,0.2);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .pw-logo svg { width: 14px; height: 14px; color: #FF5C00; }
+
+    .pw-title {
+      font-size: calc(16px + var(--font-bump));
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: #111111;
+    }
+
+    .pw-title span { color: #FF5C00; }
+
+    .pw-version {
+      margin-left: auto;
+      font-size: calc(9px + var(--font-bump));
+      color: #999999;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    /* ── Section wrapper ─────────────────────────────────── */
+    .section {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-size: calc(9px + var(--font-bump));
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999999;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(0,0,0,0.04);
+    }
+
+    /* ── Shield section ──────────────────────────────────── */
+    #shield-section { display: none; }
+    #shield-section.active { display: block; }
+
+    .shield-activated {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(232,54,107,0.05);
+      border: 1px solid rgba(232,54,107,0.15);
+      margin-bottom: 10px;
+    }
+
+    .shield-icon-wrap {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border-radius: 6px;
+      background: rgba(232,54,107,0.08);
+      border: 1px solid rgba(232,54,107,0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .shield-activated-title {
+      font-size: calc(10px + var(--font-bump));
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #E8366B;
+    }
+
+    .shield-activated-sub {
+      font-size: calc(9px + var(--font-bump));
+      color: #999999;
+      margin-top: 2px;
+    }
+
+    .shield-activated-text { flex: 1; }
+
+    /* Scanning state */
+    #shield-scanning { display: none; }
+    #shield-scanning.active { display: block; }
+
+    .scanning-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(232,54,107,0.04);
+      border: 1px solid rgba(232,54,107,0.08);
+    }
+
+    .pulse-ring {
+      width: 10px; height: 10px; flex-shrink: 0;
+      border-radius: 50%;
+      background: #E8366B;
+      box-shadow: 0 0 0 0 rgba(232,54,107,0.4);
+      animation: pulse-shield 1.5s ease-out infinite;
+    }
+
+    @keyframes pulse-shield {
+      0% { box-shadow: 0 0 0 0 rgba(232,54,107,0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(232,54,107,0); }
+      100% { box-shadow: 0 0 0 0 rgba(232,54,107,0); }
+    }
+
+    .scanning-text {
+      font-size: calc(10px + var(--font-bump));
+      color: #444444;
+      letter-spacing: 0.5px;
+    }
+
+    .scanning-dots span {
+      animation: blink 1.2s step-start infinite;
+      color: #E8366B;
+    }
+    .scanning-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .scanning-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink { 0%,100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+    /* Results state */
+    #shield-results { display: none; }
+    #shield-results.active { display: block; }
+
+    .shield-clean {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(22,163,74,0.05);
+      border: 1px solid rgba(22,163,74,0.15);
+    }
+
+    .shield-clean-text {
+      font-size: calc(10px + var(--font-bump));
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #16a34a;
+    }
+
+    .shield-clean-sub {
+      font-size: calc(9px + var(--font-bump));
+      color: #999999;
+      margin-top: 1px;
+    }
+
+    .threats-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .threats-count {
+      font-size: calc(10px + var(--font-bump));
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #E8366B;
+    }
+
+    .threats-saved {
+      font-size: calc(10px + var(--font-bump));
+      font-weight: 700;
+      color: #16a34a;
+    }
+
+    .pattern-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(232,54,107,0.04);
+      border: 1px solid rgba(232,54,107,0.08);
+      margin-bottom: 5px;
+    }
+
+    .pattern-item:last-child { margin-bottom: 0; }
+
+    .severity-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .severity-critical, .severity-high { background: #E8366B; }
+    .severity-medium { background: #FF8C42; }
+    .severity-low { background: #999999; }
+
+    .pattern-name {
+      font-size: calc(9px + var(--font-bump));
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #444444;
+      flex: 1;
+    }
+
+    .pattern-cost {
+      font-size: calc(9px + var(--font-bump));
+      font-weight: 700;
+      color: #16a34a;
+      flex-shrink: 0;
+    }
+
+    .pattern-cost.no-cost { color: #999999; }
+
+    /* ── Scout section ───────────────────────────────────── */
+    #scout-section { padding: 14px 16px; }
+
+    #state-no-product,
+    #state-loading,
+    #state-result {
+      display: none;
+    }
+
+    .active { display: block !important; }
+
+    .no-product {
+      text-align: center;
+      padding: 20px 0 8px;
+      color: #999999;
+      font-size: calc(10px + var(--font-bump));
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+    }
+
+    .spinner-wrap {
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid rgba(255,92,0,0.12);
+      border-top-color: #FF5C00;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner-text {
+      font-size: calc(10px + var(--font-bump));
+      color: #999999;
+      letter-spacing: 1px;
+    }
+
+    /* Result card */
+    .result-card {
+      background: rgba(255,92,0,0.03);
+      border: 1px solid rgba(255,92,0,0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .product-name {
+      font-size: calc(10px + var(--font-bump));
+      color: #444444;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.3px;
+    }
+
+    /* Price list */
+    .price-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.02);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .price-row.rank-1 {
+      background: rgba(255,92,0,0.05);
+      border-color: rgba(255,92,0,0.12);
+    }
+
+    .price-row.rank-2 { border-color: rgba(200,75,234,0.1); }
+    .price-row.rank-3 { border-color: rgba(232,54,107,0.1); }
+
+    .rank-badge {
+      font-size: calc(8px + var(--font-bump));
+      font-weight: 700;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-1 .rank-badge { background: rgba(255,92,0,0.1); color: #FF5C00; }
+    .rank-2 .rank-badge { background: rgba(200,75,234,0.08); color: #C84BEA; }
+    .rank-3 .rank-badge { background: rgba(232,54,107,0.08); color: #E8366B; }
+    .rank-other .rank-badge { background: rgba(0,0,0,0.04); color: #999999; }
+
+    .retailer-name {
+      font-size: calc(9px + var(--font-bump));
+      flex: 1;
+      letter-spacing: 0.3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+
+    .rank-1 .retailer-name { color: #111111; }
+    .rank-other .retailer-name { color: #444444; }
+
+    a.retailer-name:hover { text-decoration: underline !important; opacity: 0.85; }
+
+    .price-val {
+      font-size: calc(11px + var(--font-bump));
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .rank-1 .price-val { color: #FF5C00; }
+    .rank-2 .price-val { color: #C84BEA; }
+    .rank-3 .price-val { color: #E8366B; }
+    .rank-other .price-val { color: #999999; }
+
+    .savings-tag {
+      font-size: calc(8px + var(--font-bump));
+      flex-shrink: 0;
+      color: #16a34a;
+    }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #FF5C00, #FF8C42);
+      color: #FFFFFF;
+      font-size: calc(10px + var(--font-bump));
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      text-transform: uppercase;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .pw-footer {
+      padding: 8px 16px;
+      border-top: 1px solid rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ws-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: calc(8px + var(--font-bump));
+      letter-spacing: 1px;
+      color: #999999;
+      font-weight: 600;
+    }
+
+    .ws-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #999999;
+    }
+
+    .ws-dot.live {
+      background: #16a34a;
+      box-shadow: 0 0 4px rgba(22,163,74,0.5);
+      animation: pulse-ws 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ws {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .open-warroom {
+      font-size: calc(8px + var(--font-bump));
+      letter-spacing: 1.5px;
+      color: #999999;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+      transition: color 0.15s;
+      font-weight: 600;
+    }
+
+    .open-warroom:hover { color: #FF5C00; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="pw-header">
+    <div class="pw-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <div class="pw-title">Price<span>War</span></div>
+    <div class="pw-version">v1.0</div>
+  </div>
+
+  <!-- ── Shield Section ──────────────────────────────────── -->
+  <div id="shield-section">
+    <div class="section">
+      <div class="section-label">Shield Agent</div>
+
+      <div class="shield-activated">
+        <div class="shield-icon-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E8366B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="shield-activated-text">
+          <div class="shield-activated-title">SHIELD ACTIVATED</div>
+          <div class="shield-activated-sub" id="shield-url">Checkout page detected</div>
+        </div>
+      </div>
+
+      <div id="shield-scanning">
+        <div class="scanning-row">
+          <div class="pulse-ring"></div>
+          <span class="scanning-text">
+            Scanning for dark patterns<span class="scanning-dots"><span>.</span><span>.</span><span>.</span></span>
+          </span>
+        </div>
+      </div>
+
+      <div id="shield-results"></div>
+    </div>
+  </div>
+
+  <!-- ── Scout Section ───────────────────────────────────── -->
+  <div id="scout-section">
+    <div class="section-label">Scout Agent</div>
+
+    <div id="state-no-product">
+      <div class="no-product">
+        BROWSE A PRODUCT PAGE<br/>
+        TO ACTIVATE PRICE SCOUT
+      </div>
+    </div>
+
+    <div id="state-loading">
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <div class="spinner-text">ANALYZING PRICES...</div>
+      </div>
+    </div>
+
+    <div id="state-result">
+      <div class="result-card">
+        <div class="product-name" id="r-product"></div>
+        <div class="price-list" id="r-price-list"></div>
+      </div>
+      <button class="btn-primary" id="btn-warroom">OPEN WAR ROOM →</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="pw-footer">
+    <div class="ws-status">
+      <div class="ws-dot" id="ws-dot"></div>
+      <span id="ws-label">OFFLINE</span>
+    </div>
+    <button class="open-warroom" id="btn-footer-warroom">OPEN WAR ROOM</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
